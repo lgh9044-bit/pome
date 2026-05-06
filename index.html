@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공리적 시학: 3차원 궤적과 독자의 머뭄</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            padding: 0; 
+            background-color: #0a0a0a; /* 극단적인 다크 모드 */
+            color: white;
+            font-family: 'Pretendard', sans-serif;
+            overflow: hidden;
+        }
+        #plot-container { 
+            width: 100vw; 
+            height: 100vh; 
+        }
+    </style>
+</head>
+<body>
+    <div id="plot-container"></div>
+
+    <script>
+        // 좌표 데이터
+        const x_vals = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+        const y_vals = [0, 1, 10, 9, 5, 3, 2, 0, 8, 6, 5, 7, 7, 7];
+        const z_vals = [0, 1, 15, 14, 5, 2, 1, 0, 12, 8, 6, 9, 9, 9]; 
+        
+        // 주석 데이터 (독자가 머무는 순간의 의미)
+        const annotations = [
+            "기저 평면: 공리의 수용", 
+            "질감의 발생", 
+            "파국: 논리적 모순 직면",
+            "파국의 지연", 
+            "전이의 시작", 
+            "논리적 추론", 
+            "추론의 지속",
+            "완벽한 무(無)로의 회귀", 
+            "도약: 순환 논리의 발생", 
+            "새로운 연역",
+            "새로운 공리의 수용", 
+            "정동의 고원 진입",
+            "고원의 지속 (무게감)", 
+            "타자화를 통한 고원 종료"
+        ];
+
+        // 1. 전체 궤적 (가늘고 작은 점으로 단순화)
+        const trace_trajectory = {
+            x: x_vals, 
+            y: y_vals, 
+            z: z_vals,
+            mode: 'lines+markers',
+            marker: {
+                size: 3,
+                color: '#444444' // 눈에 띄지 않는 어두운 회색
+            },
+            line: { 
+                width: 2, 
+                color: '#666666',
+                opacity: 0.6
+            },
+            type: 'scatter3d',
+            name: '이데아의 궤적',
+            hoverinfo: 'none' // 전체 궤적에서는 hover를 끔
+        };
+
+        // 2. 독자의 시선 (시간의 흐름에 따라 이동할 공)
+        const trace_reader = {
+            x: [x_vals[0]], 
+            y: [y_vals[0]], 
+            z: [z_vals[0]],
+            mode: 'markers+text',
+            marker: {
+                size: 12,
+                color: '#ff2a2a', // 강렬한 붉은색
+                symbol: 'circle',
+                opacity: 1
+            },
+            text: [annotations[0]],
+            textposition: 'top center',
+            textFont: { color: '#ffffff', size: 12 },
+            type: 'scatter3d',
+            name: '독자의 머뭄',
+            hovertemplate: 'x:%{x}, y:%{y}, z:%{z}<extra></extra>'
+        };
+
+        // 애니메이션 프레임 생성
+        const frames = [];
+        for (let i = 0; i < x_vals.length; i++) {
+            frames.push({
+                name: `frame_${i}`,
+                data: [{
+                    x: [x_vals[i]],
+                    y: [y_vals[i]],
+                    z: [z_vals[i]],
+                    text: [annotations[i]]
+                }],
+                traces: [1] // trace_reader(인덱스 1)만 업데이트
+            });
+        }
+
+        // 레이아웃 설정 (좌표계 극단적 단순화)
+        const layout = {
+            paper_bgcolor: '#0a0a0a',
+            margin: { l: 0, r: 0, b: 0, t: 0 },
+            showlegend: false,
+            scene: {
+                xaxis: { showgrid: false, zeroline: false, showline: false, showticklabels: false, title: '' },
+                yaxis: { showgrid: false, zeroline: false, showline: false, showticklabels: false, title: '' },
+                zaxis: { showgrid: false, zeroline: false, showline: false, showticklabels: false, title: '' },
+                camera: { eye: {x: 1.5, y: 1.5, z: 1.2} }
+            },
+            // 애니메이션 컨트롤 버튼 (Play / Pause)
+            updatemenus: [{
+                type: 'buttons',
+                showactive: false,
+                x: 0.05,
+                y: 0.95,
+                xanchor: 'left',
+                yanchor: 'top',
+                buttons: [{
+                    label: '▶ 텍스트 읽기 (재생)',
+                    method: 'animate',
+                    args: [null, {
+                        mode: 'immediate',
+                        fromcurrent: true,
+                        transition: { duration: 500, easing: 'quadratic-in-out' },
+                        frame: { duration: 1500, redraw: false } // 한 좌표에 1.5초씩 머묾
+                    }]
+                }, {
+                    label: '❚❚ 정지',
+                    method: 'animate',
+                    args: [[null], {
+                        mode: 'immediate',
+                        transition: { duration: 0 },
+                        frame: { duration: 0, redraw: false }
+                    }]
+                }]
+            }]
+        };
+
+        // 그래프 렌더링
+        Plotly.newPlot('plot-container', [trace_trajectory, trace_reader], layout).then(function() {
+            Plotly.addFrames('plot-container', frames);
+        });
+    </script>
+</body>
+</html>
